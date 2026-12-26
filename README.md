@@ -86,20 +86,31 @@ sudo ./setup-arvan-mirror.sh --mirror ubuntu
 ## Interactive menu
 
 ```text
-========================================
-       ARVAN MIRROR MANAGER
-========================================
-  1) Select mirror (official security)
-  2) Select mirror (all Ubuntu pockets)
-  3) Auto Select Best Mirror
-  4) Check mirror freshness and real download speed
-  5) List candidate mirror URLs
-  6) Preview default changes (dry-run)
-  7) Preview all-mirror changes
-  8) Show APT source status
-  9) Restore latest backup
- 10) Help and options
- 11) Exit
+  ARVAN MIRROR MANAGER  v1.4.0
+  Ubuntu noble  /  amd64  /  Local configuration
+  ------------------------------------------------------
+  MIRROR   archive.ubuntu.com
+  SECURITY security.ubuntu.com
+  HEALTH  Not tested  [4] Verify mirrors
+  Source status is read-only; no network check on startup.
+
+  MIRROR ACTIONS
+  >  1  Select mirror  [official security updates]
+     2  Select mirror  [all Ubuntu pockets]
+     3  Auto Select Best Mirror
+     4  Check freshness and real download speed
+     5  Show mirror list
+
+  TOOLS & RECOVERY
+     6  Preview default (Arvan) changes
+     7  Preview all-mirror changes
+     8  Show APT source status
+     9  Restore latest backup
+    10  Help and options
+    11  Exit
+
+  UP/DOWN or j/k navigate   ENTER select   ? help   q quit
+  1-11 shortcuts   r refresh local status   NO_COLOR supported
 ```
 
 The dashboard summarizes **configured source URIs**, not network health. It does not run network checks on startup. Navigate using arrow keys or `j/k`, select with Enter, use `?` for help, `r` to re-read local status, `11` or `q` to exit. Minimum recommended terminal size is 58 columns by 19 rows; 80×27 gives a less dense layout. In `NO_COLOR` or `TERM=dumb`, the interface uses plain text. Terminal font/Unicode rendering and SSH behavior vary by terminal emulator. The interface is a terminal menu, not a desktop application.

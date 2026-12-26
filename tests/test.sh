@@ -386,4 +386,26 @@ if command -v script >/dev/null 2>&1 && command -v stty >/dev/null 2>&1; then
   pass 'tall 100x35 TTY dashboard stays interactive under errexit'
 fi
 
+# Regression: --status counts all managed Iranian mirrors, not only ArvanCloud.
+reset_root
+cat > "$ROOT/sandbox/etc/apt/sources.list" <<'STATUS_MIRRORS'
+deb https://mirror.iranserver.com/ubuntu/ noble main
+deb https://ubuntu.pishgaman.net/ubuntu/ noble-updates main
+# deb https://mirror.arvancloud.ir/ubuntu/ noble-backports main
+STATUS_MIRRORS
+run_script --status > "$ROOT/status-output"
+assert_contains "$ROOT/status-output" 'Active-looking managed mirror references: 2'
+pass '--status counts all active managed mirrors and ignores comments'
+
+# Regression: typing an invalid multi-digit menu choice (e.g. 15) must not
+# fall back to activating item 1.
+if command -v script >/dev/null 2>&1; then
+  printf '15q' | ARVAN_TEST_ROOT="$ROOT/sandbox" \
+    ARVAN_TEST_APT_GET="$ROOT/fake-apt-get" TERM=xterm \
+    script -q -e -c "bash '$SCRIPT' --menu" /dev/null > "$ROOT/menu-invalid-digits"
+  assert_not_contains "$ROOT/menu-invalid-digits" 'Select mirror ('
+  assert_contains "$ROOT/menu-invalid-digits" 'Goodbye!'
+  pass 'invalid multi-digit menu input does not activate item 1'
+fi
+
 printf 'Final result: %d integration tests passed.\n' "$PASS"

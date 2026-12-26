@@ -32,9 +32,8 @@ STAGED_FILES=()
 ROLLBACK_DIR=""
 ROLLBACK_ACTIVE=0
 TRANSIENT_ROLLBACK=""
+TEMP_DIRS=()
 
-#!/usr/bin/env bash
-# Sourced by setup-arvan-mirror.sh; candidates are not presumed healthy.
 mirror_url() {
   case "$1" in
     arvan) printf '%s\n' 'https://mirror.arvancloud.ir/ubuntu' ;;
@@ -91,6 +90,7 @@ evaluate_mirrors() {
   local temp official_date now name url candidate_date speed best_speed=-1
   local security_ref="" security_date=""
   temp="$(mktemp -d "${TMPDIR:-/tmp}/arvan-mirror-check.XXXXXXXX")"
+  TEMP_DIRS+=("$temp")
   if ! probe_pocket "$(mirror_url ubuntu)" "$CODENAME-updates" "$temp/reference"; then
     rm -rf -- "$temp"
     die "Cannot authenticate the official Ubuntu -updates reference"
@@ -420,6 +420,7 @@ cleanup() {
     done
   fi
   for file in "${STAGED_FILES[@]}"; do rm -f -- "$file"; done
+  for file in "${TEMP_DIRS[@]}"; do rm -rf -- "$file"; done
   if [[ -n "$TRANSIENT_ROLLBACK" ]]; then rm -rf -- "$TRANSIENT_ROLLBACK"; fi
   exit "$status"
 }
@@ -460,8 +461,8 @@ show_status() {
   local file
   for file in "${SOURCE_FILES[@]}"; do
     log "  $file"
-    awk '/mirror\.arvancloud\.ir/ && $0 !~ /^[ \t]*#/ { found++ }
-         END { printf "    Active-looking Arvan references: %d\n", found+0 }' "$file"
+    awk '/(mirror\.arvancloud\.ir|mirror\.iranserver\.com|ubuntu\.pishgaman\.net)/ && $0 !~ /^[ \t]*#/ { found++ }
+         END { printf "    Active-looking managed mirror references: %d\n", found+0 }' "$file"
   done
   log "Note: --status examines source text; it does not test network health."
 }
@@ -814,11 +815,11 @@ menu_read_choice() {
         IFS= read -rsn1 -t 0.35 extra || :
       fi
       case "$key$extra" in
-        10) MENU_CHOICE=9 ;;
-        11) MENU_CHOICE=10 ;;
-        *) MENU_CHOICE=$((key - 1)) ;;
+        10) MENU_CHOICE=9; MENU_ACTIVATE=1 ;;
+        11) MENU_CHOICE=10; MENU_ACTIVATE=1 ;;
+        [1-9]) MENU_CHOICE=$((key - 1)); MENU_ACTIVATE=1 ;;
+        *) MENU_CHOICE="$selected"; MENU_ACTIVATE=0 ;;
       esac
-      MENU_ACTIVATE=1
       ;;
     *) MENU_CHOICE="$selected"; MENU_ACTIVATE=0 ;;
   esac
